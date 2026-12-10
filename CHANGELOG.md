@@ -1,3 +1,13 @@
+## 2026.50.0 - 2026-12-10
+
+### Fixes
+- log which Vault economy is in use (`ad10807`)
+- load after EcoBits and RoyalEconomy (#11) (`a53053c`)
+- read lapis and reward tags through the read-only PDC view (`e5caaa7`)
+
+### Other
+- Stop double charges from fast clicks (#10) (`b0faf85`)
+
 ## 2026.41.0 - 2026-10-11
 
 ### Features
