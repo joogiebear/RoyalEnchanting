@@ -105,4 +105,19 @@ class SettingsTest {
         assertFalse(entries.containsKey("off"));
         assertEquals(NamespacedKey.fromString("other:thing"), entries.get("other:thing").key());
     }
+
+    @Test
+    void clickProtection() {
+        Settings s = shipped();
+        assertEquals(400, s.clickCooldownMs());
+        assertEquals(5000, s.confirmRemoveMs());
+        // missing keys fall back to the same defaults; nonsense is clamped
+        YamlConfiguration config = new YamlConfiguration();
+        assertEquals(400, new Settings(config, resource("enchants.yml"), LOG).clickCooldownMs());
+        config.set("click-protection.cooldown-ms", -5);
+        config.set("click-protection.confirm-remove-ms", 0);
+        Settings off = new Settings(config, resource("enchants.yml"), LOG);
+        assertEquals(0, off.clickCooldownMs());
+        assertEquals(0, off.confirmRemoveMs());
+    }
 }

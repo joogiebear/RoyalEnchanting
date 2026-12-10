@@ -88,6 +88,9 @@ public final class MenuListener implements Listener {
         ClickType click = event.getClick();
         if (clicked != null && clicked.getHolder(false) instanceof EnchantMenu) {
             event.setCancelled(true);
+            // Only plain and shift clicks act. A double-click arrives as LEFT, LEFT, DOUBLE_CLICK: the
+            // DOUBLE_CLICK (and every other click type) does nothing here, and the repeated LEFT on a
+            // level is dropped by MenuService's click cooldown.
             if (click == ClickType.LEFT || click == ClickType.RIGHT) {
                 menus.clickTop(player, menu, event.getSlot(), false);
             } else if (click == ClickType.SHIFT_LEFT || click == ClickType.SHIFT_RIGHT) {

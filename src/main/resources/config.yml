@@ -70,6 +70,15 @@ blocked-enchants: []
 # the vanilla table can roll Fortune.
 block-vanilla-table: true
 
+# Stops a double-click (or a fast repeat click) on a level from buying twice: after an apply, the next
+# click on that level would remove it again and charge for that too.
+click-protection:
+  # Level clicks this soon (milliseconds) after the last one are ignored. 0 turns it off.
+  cooldown-ms: 400
+  # Removing an enchant costs the level's price, so it asks for a second click on the same level, after
+  # the cooldown and within this many milliseconds. 0 removes on the first click.
+  confirm-remove-ms: 5000
+
 gui:
   # Show each EcoEnchants enchant's description in the menu.
   show-descriptions: true

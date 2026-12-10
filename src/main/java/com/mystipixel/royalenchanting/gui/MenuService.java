@@ -3,6 +3,7 @@ package com.mystipixel.royalenchanting.gui;
 import com.mystipixel.royalenchanting.RoyalEnchantingPlugin;
 import com.mystipixel.royalenchanting.config.Settings;
 import com.mystipixel.royalenchanting.config.TableEntry;
+import com.mystipixel.royalenchanting.logic.ClickGuard;
 import com.mystipixel.royalenchanting.logic.LevelCheck;
 import com.mystipixel.royalenchanting.logic.Roman;
 import com.mystipixel.royalenchanting.logic.SortMode;
@@ -49,6 +50,7 @@ public final class MenuService {
     private final RoyalEnchantingPlugin plugin;
     private final Map<UUID, EnchantMenu> open = new ConcurrentHashMap<>();
     private final Map<UUID, SortMode> sortChoice = new HashMap<>();
+    private final ClickGuard guard = new ClickGuard();
 
     public MenuService(RoyalEnchantingPlugin plugin) {
         this.plugin = plugin;
@@ -91,6 +93,7 @@ public final class MenuService {
     /** Gives the item back (at the player's feet when full or dead). Safe to call more than once. */
     public void finish(Player player, EnchantMenu menu) {
         open.remove(menu.owner(), menu);
+        guard.disarm(menu.owner());
         ItemStack item = menu.takeInput();
         if (item == null || item.getType().isAir()) {
             return;
@@ -144,6 +147,7 @@ public final class MenuService {
 
     public void forget(UUID player) {
         sortChoice.remove(player);
+        guard.forget(player);
     }
 
     void clickTop(Player player, EnchantMenu menu, int slot, boolean shift) {
@@ -178,6 +182,7 @@ public final class MenuService {
             }
         } else {
             if (slot == PREVIOUS) {
+                guard.disarm(player.getUniqueId());
                 menu.showList();
                 click(player);
                 render(player, menu);
@@ -217,6 +222,7 @@ public final class MenuService {
         } else {
             return;
         }
+        guard.disarm(player.getUniqueId());
         menu.showList();
         menu.setPage(0);
         render(player, menu);
@@ -246,6 +252,7 @@ public final class MenuService {
             from.setItem(slot, null);
         }
         menu.setInput(one);
+        guard.disarm(player.getUniqueId());
         menu.showList();
         menu.setPage(0);
         render(player, menu);
@@ -263,6 +270,10 @@ public final class MenuService {
 
     private void enchant(Player player, EnchantMenu menu, int level) {
         Settings settings = settings();
+        // a double-click's second click (or any repeat this fast) would otherwise undo and re-charge
+        if (!guard.accept(player.getUniqueId(), settings.clickCooldownMs())) {
+            return;
+        }
         TableEntry entry = settings.entries().get(menu.selected());
         if (!menu.hasInput() || entry == null) {
             menu.showList();
@@ -287,8 +298,21 @@ public final class MenuService {
             render(player, menu);
             return;
         }
+        boolean apply = result.action() == LevelCheck.Action.APPLY;
+        String shown = entry.name() + " " + Roman.of(level);
+        if (apply) {
+            guard.disarm(player.getUniqueId());
+        } else if (!guard.confirmRemoval(player.getUniqueId(), ClickGuard.target(entry.id(), level),
+                settings.confirmRemoveMs())) {
+            // removing costs the level's price: arm it, and wait for a deliberate second click
+            messages().send(player, "confirm-remove", "enchant", shown, "xp", Integer.toString(result.xpCost()),
+                    "lapis", Integer.toString(result.lapisCost()));
+            click(player);
+            render(player, menu);
+            return;
+        }
         Enchantment enchantment = option.enchantment();
-        ItemStack changed = result.action() == LevelCheck.Action.APPLY
+        ItemStack changed = apply
                 ? TableService.applied(menu.input(), enchantment, level)
                 : TableService.removed(menu.input(), enchantment);
         if (changed == null) {
@@ -309,8 +333,6 @@ public final class MenuService {
         menu.setInput(changed);
         refund(player, settings, state.skillLevel(), result.xpCost(), result.lapisCost());
 
-        boolean apply = result.action() == LevelCheck.Action.APPLY;
-        String shown = entry.name() + " " + Roman.of(level);
         messages().send(player, apply ? "applied" : "removed", "enchant", shown,
                 "xp", Integer.toString(result.xpCost()), "lapis", Integer.toString(result.lapisCost()));
         sound(player, settings.sounds().success());
@@ -452,7 +474,10 @@ public final class MenuService {
             int level = i + 1;
             LevelCheck.Result result = LevelCheck.evaluate(level, option.currentLevel(), option.tableMax(),
                     settings.costs(), option.entry().requirement(), state);
-            contents[slots[i]] = levelIcon(player, option, result, state, replaces);
+            boolean armed = result.allowed() && result.action() == LevelCheck.Action.REMOVE
+                    && guard.isArmed(player.getUniqueId(), ClickGuard.target(option.entry().id(), level),
+                    settings.confirmRemoveMs());
+            contents[slots[i]] = levelIcon(player, option, result, state, replaces, armed);
             menu.levelSlots.put(slots[i], level);
         }
     }
@@ -504,7 +529,7 @@ public final class MenuService {
     }
 
     private ItemStack levelIcon(Player player, TableService.Option option, LevelCheck.Result result,
-                                LevelCheck.State state, Map<Enchantment, Integer> replaces) {
+                                LevelCheck.State state, Map<Enchantment, Integer> replaces, boolean armed) {
         MessageManager m = messages();
         TableEntry entry = option.entry();
         String numeral = Roman.of(result.level());
@@ -525,7 +550,7 @@ public final class MenuService {
         }
         addRequirements(lore, entry, state);
         lore.add("");
-        lore.add(m.get(statusKey(result)));
+        lore.add(m.get(armed ? "gui.level.status-confirm-remove" : statusKey(result)));
         ItemStack icon = icon(result.allowed() ? Material.ENCHANTED_BOOK : Material.BOOK, name, lore);
         glint(icon, result.level() == option.currentLevel());
         return icon;
