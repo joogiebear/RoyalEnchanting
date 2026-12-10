@@ -33,6 +33,9 @@ public final class Hooks {
         this.econGuard = EconGuardHook.create(log);
         this.papi = Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI");
         this.vault = Bukkit.getPluginManager().isPluginEnabled("Vault");
+        if (vault) {
+            announce(Bukkit.getServicesManager().getRegistration(Economy.class));
+        }
         log.info("Hooks: EcoSkills " + state(skills != null) + ", EcoJobs " + state(jobs != null)
                 + ", PlaceholderAPI " + state(papi) + ", Vault " + state(vault)
                 + ", EconGuard " + state(econGuard != null)
@@ -77,10 +80,22 @@ public final class Hooks {
             return false;
         }
         RegisteredServiceProvider<Economy> rsp = Bukkit.getServicesManager().getRegistration(Economy.class);
+        announce(rsp);
         if (rsp == null) {
             return false;
         }
         EconomyResponse response = rsp.getProvider().depositPlayer(player, amount);
         return response != null && response.transactionSuccess();
+    }
+
+    // the economy last named in the log, so a provider is announced once and again only when it changes
+    private Economy announced;
+
+    private void announce(RegisteredServiceProvider<Economy> rsp) {
+        Economy found = rsp == null ? null : rsp.getProvider();
+        if (found != null && found != announced) {
+            announced = found;
+            log.info("Using Vault economy '" + found.getName() + "' from " + rsp.getPlugin().getName() + ".");
+        }
     }
 }
