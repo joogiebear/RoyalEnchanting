@@ -12,6 +12,8 @@ softdepend:
   - PlaceholderAPI
   - Vault
   - EconGuard
+  - EcoBits
+  - RoyalEconomy
 commands:
   royalenchanting:
     description: RoyalEnchanting admin tools.
