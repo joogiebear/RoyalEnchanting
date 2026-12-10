@@ -61,9 +61,11 @@ Power**. Every level of every enchant costs, by default:
 | Level | I | II | III | IV | V |
 |---|---|---|---|---|---|
 | XP levels | 5 | 10 | 15 | 20 | 30 |
-| Lapis Lazuli | 1 | 2 | 3 | 4 | 5 |
+| Lapis Lazuli | 0 | 0 | 0 | 0 | 0 |
 
-Only plain lapis counts; custom items built on lapis (enchanted lapis) are never spent.
+Lapis is off in the shipped `config.yml` (`costs.lapis: [0, 0, 0, 0, 0]`). Set the list to charge it; a
+config with no `costs.lapis` key at all falls back to 1, 2, 3, 4, 5. Only plain lapis counts; custom
+items built on lapis (enchanted lapis) are never spent.
 The table offers as many levels as the cost lists have entries, never more than the enchant's own
 max-level.
 

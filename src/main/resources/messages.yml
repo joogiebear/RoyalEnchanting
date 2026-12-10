@@ -57,8 +57,9 @@ gui:
       - "&7Current Power: &d%power%&8/%max%"
       - "&7Your Enchanting level: &5%skill%"
       - ""
-      - "&8Bookshelves count one block away from"
-      - "&8the table, on its level or one above."
+      - "&8Bookshelves count two blocks out from"
+      - "&8the table, with air between, on its"
+      - "&8level or one above."
   close:
     name: "&cClose"
     lore: []

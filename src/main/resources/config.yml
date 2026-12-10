@@ -2,8 +2,9 @@
 # Right-clicking an enchanting table opens a menu where the player picks the enchant and level they want.
 # Which enchants are offered, and what each asks of the player, lives in enchants.yml.
 
-# Bookshelf Power is the number of bookshelves around the table, counted exactly like vanilla (one
-# block of air between shelf and table, on the table's level and the level above), capped here.
+# Bookshelf Power is the number of bookshelves around the table, counted exactly like vanilla: the ring
+# two blocks out from the table (so one block of air between shelf and table), on the table's level and
+# the level above, capped here.
 bookshelf-power:
   max: 20
 
