@@ -2,8 +2,9 @@
 # Right-clicking an enchanting table opens a menu where the player picks the enchant and level they want.
 # Which enchants are offered, and what each asks of the player, lives in enchants.yml.
 
-# Bookshelf Power is the number of bookshelves around the table, counted exactly like vanilla (one
-# block of air between shelf and table, on the table's level and the level above), capped here.
+# Bookshelf Power is the number of bookshelves around the table, counted exactly like vanilla: the ring
+# two blocks out from the table (so one block of air between shelf and table), on the table's level and
+# the level above, capped here.
 bookshelf-power:
   max: 20
 
@@ -69,6 +70,15 @@ blocked-enchants: []
 # Cancel any vanilla enchanting screen that opens some other way (a command, another plugin), since
 # the vanilla table can roll Fortune.
 block-vanilla-table: true
+
+# Stops a double-click (or a fast repeat click) on a level from buying twice: after an apply, the next
+# click on that level would remove it again and charge for that too.
+click-protection:
+  # Level clicks this soon (milliseconds) after the last one are ignored. 0 turns it off.
+  cooldown-ms: 400
+  # Removing an enchant costs the level's price, so it asks for a second click on the same level, after
+  # the cooldown and within this many milliseconds. 0 removes on the first click.
+  confirm-remove-ms: 5000
 
 gui:
   # Show each EcoEnchants enchant's description in the menu.

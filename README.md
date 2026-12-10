@@ -31,15 +31,20 @@ ones share one table. Part of the Royal plugin suite.
 - **Click an enchant** to see its levels, I up to the highest the table offers, each with its cost,
   requirements and what clicking it would do:
   - a level above the item's current one **applies** it, replacing any conflicting enchant;
-  - the level the item already has **removes** the enchant, for the same cost;
+  - the level the item already has **removes** the enchant, for the same cost. Because that costs
+    levels, the first click only arms it (the level reads "Click again to confirm removal!") and a
+    second click on the same level within 5 seconds removes it (`click-protection.confirm-remove-ms`);
   - a lower level does nothing;
   - an enchant above the table's maximum (a VI from a boss book) can't be changed or removed here.
 - **Take the item out** by clicking it (to your cursor) or shift-clicking it (to your inventory).
   Closing the menu, logging out, dying, a reload and a server stop all give it back; with a full
   inventory it drops at your feet.
 
-Every apply and remove charges XP levels (and lapis, if `costs.lapis` is set; the default is none, as on
-Hypixel). An apply then pays the rewards below.
+Every apply and remove charges XP levels (and lapis, if `costs.lapis` is set above 0; the shipped config
+charges none, as on Hypixel). An apply then pays the rewards below.
+
+Clicks on a level closer together than 400 ms (`click-protection.cooldown-ms`) count once, so a
+double-click applies a level once and never applies-then-removes it, and can't confirm a removal either.
 
 ## Bookshelf Power
 
@@ -56,9 +61,11 @@ Power**. Every level of every enchant costs, by default:
 | Level | I | II | III | IV | V |
 |---|---|---|---|---|---|
 | XP levels | 5 | 10 | 15 | 20 | 30 |
-| Lapis Lazuli | 1 | 2 | 3 | 4 | 5 |
+| Lapis Lazuli | 0 | 0 | 0 | 0 | 0 |
 
-Only plain lapis counts; custom items built on lapis (enchanted lapis) are never spent.
+Lapis is off in the shipped `config.yml` (`costs.lapis: [0, 0, 0, 0, 0]`). Set the list to charge it; a
+config with no `costs.lapis` key at all falls back to 1, 2, 3, 4, 5. Only plain lapis counts; custom
+items built on lapis (enchanted lapis) are never spent.
 The table offers as many levels as the cost lists have entries, never more than the enchant's own
 max-level.
 
@@ -137,7 +144,8 @@ generator, not the server copy.
 ### config.yml
 
 Bookshelf Power cap, the cost lists, the skill used for requirements, the rewards, extra blocked
-enchants and sounds. Every option is commented in the file.
+enchants, click protection (`click-protection.cooldown-ms`, default 400; `click-protection.confirm-remove-ms`,
+default 5000, 0 to remove on the first click) and sounds. Every option is commented in the file.
 
 ### messages.yml
 

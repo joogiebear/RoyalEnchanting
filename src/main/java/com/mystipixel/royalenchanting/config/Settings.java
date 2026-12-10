@@ -51,6 +51,8 @@ public final class Settings {
     private final com.mystipixel.royalenchanting.logic.Refund xpRefund;
     private final com.mystipixel.royalenchanting.logic.Refund lapisRefund;
     private final Sounds sounds;
+    private final long clickCooldownMs;
+    private final long confirmRemoveMs;
     private final Map<String, TableEntry> entries;
 
     public Settings(FileConfiguration config, YamlConfiguration enchants, Logger log) {
@@ -96,6 +98,8 @@ public final class Settings {
                 config.getString("sounds.success", "block.enchantment_table.use"),
                 config.getString("sounds.fail", "entity.villager.no"),
                 config.getString("sounds.click", "ui.button.click"));
+        this.clickCooldownMs = Math.max(0, Math.min(5000, config.getLong("click-protection.cooldown-ms", 400)));
+        this.confirmRemoveMs = Math.max(0, Math.min(60000, config.getLong("click-protection.confirm-remove-ms", 5000)));
 
         Set<NamespacedKey> blocked = new HashSet<>(ALWAYS_BLOCKED);
         for (String id : config.getStringList("blocked-enchants")) {
@@ -218,6 +222,16 @@ public final class Settings {
 
     public Sounds sounds() {
         return sounds;
+    }
+
+    /** Level clicks closer together than this (ms) are ignored after the first. 0 turns it off. */
+    public long clickCooldownMs() {
+        return clickCooldownMs;
+    }
+
+    /** How long (ms) a removal waits for its confirming second click. 0 removes on the first click. */
+    public long confirmRemoveMs() {
+        return confirmRemoveMs;
     }
 
     /** In config order, which is the GUI's default sort. */
